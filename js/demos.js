@@ -777,7 +777,7 @@
     };
 
     // Only fetch over HTTP(S) to prevent file:// CORS console errors
-    if (["http:", "https:"].includes(window.location.protocol)) {
+    if (!traceData && ["http:", "https:"].includes(window.location.protocol)) {
       fetch("assets/data/figure5_trace.json")
         .then((r) => (r.ok ? r.json() : null))
         .then((json) => {
@@ -800,7 +800,7 @@
     document.querySelectorAll("[data-cast-toggle]").forEach((chip) => {
       chip.addEventListener("click", () => {
         const k = chip.dataset.castToggle;
-        visible[k] = !visible[k];
+        visible[k] = !visible[k]; chip.setAttribute("aria-pressed",String(visible[k]));
         chip.classList.toggle("off", !visible[k]);
         renderCast();
       });
@@ -816,7 +816,7 @@
       ctx.clearRect(0, 0, w, h);
 
       // Equal aspect ratio (1:1 px/m) BEV: robot at (0,0) facing UP (+x forward).
-      // Archive +y is left; pixel mapping preserves left/right orientation identically to paper Fig. 5,
+      // Archive +y is left; pixel mapping preserves left/right orientation identically to paper Fig. 6,
       // while axis tick labels display paper convention Lateral (m, +Right) = -y.
       const pad = { l: 54, r: 24, t: 30, b: 44 };
       const availW = w - pad.l - pad.r;
@@ -878,7 +878,7 @@
       ctx.fillStyle = "#334155";
       ctx.font = "600 11px Inter, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("Lateral (m, +Right · 1:1 scale, matches Paper Fig. 5)", ox + pw / 2, h - 8);
+      ctx.fillText("Lateral (m, +Right · 1:1 scale, matches Paper Fig. 6)", ox + pw / 2, h - 8);
       ctx.save();
       ctx.translate(14, oy + ph / 2);
       ctx.rotate(-Math.PI / 2);
