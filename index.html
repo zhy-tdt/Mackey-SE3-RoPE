@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mackey-SE(3)-RoPE: A Unitary Geometric Encoding for 3D Attention</title>
+  <meta name="description" content="Project page for Mackey-SE(3)-RoPE: An asymmetric impossibility theorem for factorized SE(3) attention and an isometric spherical D-design positional encoding compatible with FlashAttention, FP8, and INT8 KV caches.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230d7377'/%3E%3Cellipse cx='16' cy='16' rx='14' ry='6' fill='none' stroke='%23ffffff' stroke-width='1.6' opacity='0.85'/%3E%3Cellipse cx='16' cy='16' rx='6' ry='14' fill='none' stroke='%23ffffff' stroke-width='1.6' opacity='0.85'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ffffff'/%3E%3C/svg%3E">
+
+  <!-- Local vendored KaTeX 0.16.11 for 100% offline & fast math rendering -->
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/auto-render.min.js"
+          onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+  <link rel="stylesheet" href="css/style.css">
+<style>
+#watch,#clips{scroll-margin-top:80px;text-align:left}#watch{max-width:980px;margin:28px auto 36px}video{width:100%;background:#0d1c2a;display:block;border-radius:12px}#watch video{aspect-ratio:16/9}
+.chapters,.controls,.switches,#cases{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+:is(.chapters,.controls,.switches,#cases) :is(button,select,a){background:white;color:#125f62;border:1px solid #c3d9dc;border-radius:7px;padding:8px 13px;font:600 14px/1.4 var(--font-sans);cursor:pointer}
+:is(.chapters,.controls,.switches,#cases) :is(button:hover,button[aria-pressed=true]){background:#096769;color:white}
+#extra{margin:12px 0;color:#36606c}#extra summary{cursor:pointer}#more{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}#more button{padding:8px 14px;border-radius:6px;background:#eef6f6;border:1px solid #c3d9dc;color:#125f62;cursor:pointer}#more button[aria-pressed=true]{background:#096769;color:white}#clips p{max-width:920px;color:#35475a;line-height:1.6;margin:12px 0}#clips #note{font-size:18px;font-weight:600}#clips #scope{font-size:15px}#clips .section-title,#clips .section-kicker{text-align:left}
+.chapters a,.controls a{margin-left:auto}.hero{padding-top:38px}.hero-title{font-size:clamp(30px,3.4vw,50px)}@media(max-width:760px){.chapters a,.controls a{margin-left:0}.hero{padding-top:22px}.btn-row{flex-wrap:wrap}.nav-links{display:none}}
+</style><link rel="stylesheet" href="css/films.css"><style>
+.chapter,#demos,#cast-nav,#clips{scroll-margin-top:85px}.paper{padding:52px 0}.paper:nth-of-type(even){background:#f7fafb}.paper h4,.paper h3:not(.film h3){margin-top:28px}.toc{justify-content:center;margin:0 auto 28px}.paper .table-wrap table{width:100%}.paper .table-note{margin-bottom:22px}.paper .film{margin:28px auto}.choices,.others{margin:10px 0}.others summary{color:#176568;cursor:pointer}.others .jump{margin:10px 0}.choices button[aria-pressed=true],.others button[aria-pressed=true]{color:white;background:#096769}.case-note{font-weight:600}.film video{aspect-ratio:var(--ar,16/9)}.film video:fullscreen{aspect-ratio:auto}#experiments{margin-top:0;text-align:center;padding:0;border:none}#experiments h2{font-size:clamp(28px,3vw,36px)}#cast-nav{margin-top:38px}.paper img{max-width:100%}
+</style><style>.film .jump button{border:1px solid #bfdad9;border-radius:7px;font:600 14px/1.4 var(--font-sans);padding:8px 14px;cursor:pointer}.film .jump button[aria-pressed=false]{background:white;color:#106266}.film .jump button:hover{background:#0d7377;color:white}</style></head>
+<body>
+
+  <!-- Sticky Navigation -->
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a href="#top" class="nav-brand">
+        <span class="nav-brand-dot"></span>
+        Mackey-SE(3)-RoPE
+      </a>
+      <div class="nav-links">
+<a href="#watch">Video</a><a href="#abstract">Abstract</a><a href="#impossibility">Theory</a><a href="#method">Method</a><a href="#experiments">Experiments</a><a href="#appendix">Appendix</a>        <a href="#bibtex">BibTeX</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header id="top" class="hero">
+    <div class="container">
+      <div class="venue-badge">Research preprint &nbsp; / &nbsp; v4.6</div>
+
+      <h1 class="hero-title">
+        <span class="accent">Mackey-SE(3)-RoPE</span>: A Unitary Geometric Encoding for 3D Attention
+      </h1>
+
+      <div class="authors">
+        <span>Heyun Zhang<sup>1,2,*</sup></span>
+        <span>Yabo Chen<sup>2,*</sup></span>
+        <span>Haibin Huang<sup>2</sup></span>
+        <span>Chi Zhang<sup>2</sup></span>
+        <span>Yuan Shen<sup>3,†</sup></span>
+        <span>Xuelong Li<sup>2,†</sup></span>
+      </div>
+
+      <div class="affiliations">
+        <span><sup>1</sup>Qiuzhen College, Tsinghua University</span>
+        <span><sup>2</sup>Institute of Artificial Intelligence, China Telecom (TeleAI)</span>
+        <span><sup>3</sup>Tsinghua University</span>
+      </div>
+
+      <div class="author-notes">
+        <sup>*</sup>Equal contribution. &nbsp;&nbsp; <sup>†</sup>Corresponding authors.
+      </div>
+
+      <div class="btn-row"><a class="btn btn-primary" href="#watch">▶ Watch overview · 4:34</a><a class="btn" href="#experiments">Experiments</a><a class="btn" href="paper.pdf">Full paper (PDF)</a><a class="btn" href="#demos">Geometry demo</a></div>
+<div id="watch"><video controls playsinline preload="metadata" poster="media/cover.jpg" style="--ar:1280/720" src="media/Mackey.mp4"></video>
+<div class="chapters"><button data-t="0">00:00 Motivation</button><button data-t="20">00:20 Theorem 1</button><button data-t="55">00:55 Mackey construction</button><button data-t="100">01:40 KV reuse</button><button data-t="120">02:00 Standard tasks</button><button data-t="155">02:35 Generalization</button><button data-t="170">02:50 Low precision</button><button data-t="205">03:25 Spatial memory</button><button data-t="225">03:45 Ablation</button><button data-t="237">03:57 Zero-shot T3</button><button data-t="266">04:26 Conclusion</button><a download href="media/Mackey.mp4">Download MP4 ↓</a></div></div>
+      <!-- Figure 1 Teaser -->
+      <div class="figure-card">
+        <div class="figure-img-wrap" data-caption="Figure 1. Why stable SE(3) attention is difficult (Theorem 1) and how Mackey-SE(3)-RoPE resolves it: (a) Geometric obstruction on S^2; (b) operator-norm growth vs. isometric Mackey (schematic); (c) H100 frozen-history query latency (fused Mackey-Octa6 vs. compiled MeRoPE) and separate 192D BF16 query workspace VRAM (inset).">
+          <img src="assets/figures/fig1_teaser_1x3_nature.png" alt="Figure 1: Why stable SE(3) attention is difficult and how Mackey-SE(3)-RoPE resolves it">
+          <span class="zoom-pill">Click to enlarge</span>
+        </div>
+        <div class="figure-caption">
+          <strong>Figure 1. Why stable $\mathrm{SE}(3)$ attention is difficult (Theorem 1) and how Mackey-$\mathrm{SE}(3)$-RoPE resolves it.</strong>
+          <strong>(a)</strong> Geometric obstruction on $S^2$: rotating any non-zero translation frequency $\xi$ sweeps an infinite 2-sphere that cannot fit in a finite-dimensional bounded representation.
+          <strong>(b)</strong> Operator-norm growth vs. isometric Mackey (schematic).
+          <strong>(c)</strong> H100 frozen-history query latency (fused Mackey-Octa6 vs. compiled MeRoPE) and separate 192D BF16 query workspace VRAM (inset).
+        </div>
+      </div>
+    </div>
+  </header>
+<section id="abstract" class="section section-alt">    <div class="container container-narrow">
+      <div class="section-header">
+        <div class="section-kicker">Overview</div>
+        <h2 class="section-title">Abstract</h2>
+      </div>
+      <p class="abstract-text">Can a model encode relative camera motion exactly, keep feature norms bounded and reuse cached keys? For continuous, finite-dimensional, pose-separable bilinear attention with nontrivial translation dependence, exact left-SE(3) invariance forces both query and key operators to be unbounded. Mackey-SE(3)-RoPE samples spherical plane waves and packs antipodal pairs into real vectors. The resulting map preserves feature norms and exact global translation invariance, while approximating continuous rotations through spherical quadrature. Keys and values can be written once and reused. We evaluate the trade-off in camera-controlled generation, novel-view synthesis, low-precision spatial tasks and frozen-history attention.</p>
+    </div>
+  </section>
+<section class="section paper"><div class="container"><div class="section-header chapter" id="intro"><div class="section-kicker">Section 1</div><h2 class="section-title">Introduction</h2><p class="section-lead">How can a model reuse spatial memory when the camera moves far from the coordinate origin? Mackey-SE(3)-RoPE keeps encoded features bounded and lets future queries reuse the same keys and values.</p></div>      <div class="highlights-grid">
+        <div class="highlight-card">
+          <div class="highlight-metric">cond ≡ 1</div>
+          <div class="highlight-label">Exact Feature Isometry</div>
+          <div class="highlight-sub">Exact global $\mathbb{R}^3$ translation invariance &amp; $1.00\times$ drop-in FlashAttention / FP8 / INT8 KV.</div>
+        </div>
+        <div class="highlight-card">
+          <div class="highlight-metric">−10.7% CamMC</div>
+          <div class="highlight-label">PanShot 10k (VGGT, 1-seed)</div>
+          <div class="highlight-sub">vs. UCPE on Wan2.1-1.3B (−9.3% Pi3X) with 18.7% fewer adapter parameters &amp; write-once 192D KV.</div>
+        </div>
+        <div class="highlight-card">
+          <div class="highlight-metric">0.0% NaN</div>
+          <div class="highlight-label">Offline CAST/GNM INT8</div>
+          <div class="highlight-sub">0.0% non-finite predictions across 1.22 km native SLAM queries (vs. 54.9% / 62.8% NaN for PRoPE / RigidPE ≥100 m).</div>
+        </div>
+        <div class="highlight-card">
+          <div class="highlight-metric">2.55–3.97×</div>
+          <div class="highlight-label">H100 Frozen-KV Operator</div>
+          <div class="highlight-sub">Fused Triton Mackey-Octa6 vs. compiled MeRoPE (112.6k tokens; separate 192D microbenchmark: 8.16× lower BF16 workspace). Implementation-specific.</div>
+        </div>
+      </div>
+</div></section>  <!-- Theorem 1 & Design Space -->
+  <section id="impossibility" class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-kicker">Section 2 · Mathematical Obstruction</div>
+        <h2 class="section-title">Why Stable $\mathrm{SE}(3)$ Attention Is Fundamentally Difficult</h2>
+        <p class="section-lead">
+          Any finite-dimensional 3D pose encoding with non-trivial translation dependence faces a structural trilemma: it can satisfy at most two of (i) exact continuous $\mathrm{SE}(3)$ invariance, (ii) per-token KV factorization, and (iii) uniform norm boundedness.
+        </p>
+      </div>
+
+      <div class="theorem-box">
+        <div class="theorem-title">
+          <span>Theorem 1 (Asymmetric Factorized $\mathrm{SE}(3)$ Impossibility)</span>
+          <span class="lean-tag">✓ Formalized in Lean 4</span>
+        </div>
+        <p style="margin:0 0 10px;color:var(--ink-secondary);font-size:0.95rem;">
+          Let $\phi, \psi : G \to \mathbb{C}^{d\times r}$ induce a continuous, left-$G$-invariant kernel $\Psi(g_i, g_j) = \phi(g_i)^*\psi(g_j) = \tilde{\Psi}(g_i^{-1}g_j)$ on any topological group $G$ containing $\mathrm{SE}(3)$ continuously. If <em>either</em> $\phi$ <em>or</em> $\psi$ is uniformly bounded in operator norm on $\mathrm{SE}(3)$, then $\tilde{\Psi}$ is completely independent of translations:
+        </p>
+        <div class="formula-display">
+          $$\tilde{\Psi}(R, t) = \tilde{\Psi}(R, 0) \qquad \forall (R, t) \in \mathrm{SE}(3).$$
+        </div>
+        <p style="margin:0;color:var(--ink-secondary);font-size:0.92rem;">
+          Equivalently, any exact finite-dimensional factorized $\mathrm{SE}(3)$ encoding with non-trivial translation dependence must be unbounded on <strong>both</strong> query and key sides ($\sup \|\phi\|_{\mathrm{op}} = \sup \|\psi\|_{\mathrm{op}} = \infty$).
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="paper-table">
+          <thead>
+            <tr>
+              <th>Method Family</th>
+              <th>Per-Token KV</th>
+              <th>Norm Bounded</th>
+              <th>3D Symmetry</th>
+              <th>SDPA Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>GTA / PRoPE / UCPE</td>
+              <td>Yes</td>
+              <td class="val-bad">No ($\Theta(\|t\|)$)</td>
+              <td>Exact $\mathrm{SE}(3)$</td>
+              <td>$1\times$</td>
+            </tr>
+            <tr>
+              <td>RigidPE</td>
+              <td>Yes</td>
+              <td class="val-bad">No ($\Theta(\|t\|)$)</td>
+              <td>Exact $\mathrm{SE}(3)$</td>
+              <td>$1\times$</td>
+            </tr>
+            <tr>
+              <td>RayRoPE / WorldRoPE</td>
+              <td class="val-bad">No</td>
+              <td>Yes</td>
+              <td>Exact / Q-frame</td>
+              <td>$C_q\times$</td>
+            </tr>
+            <tr>
+              <td>MeRoPE</td>
+              <td class="val-bad">No</td>
+              <td>Yes</td>
+              <td>Exact $\mathrm{SE}(3)$</td>
+              <td>$C_q\times$</td>
+            </tr>
+            <tr class="row-highlight">
+              <td>Mackey-$\mathrm{SE}(3)$-RoPE (Ours)</td>
+              <td class="val-best">Yes</td>
+              <td class="val-best">Yes ($\mathrm{cond}\equiv 1$)</td>
+              <td>Exact $\mathbb{R}^3$, $O((\kappa\Delta t)^p)$ $\mathrm{SO}(3)$</td>
+              <td class="val-best">$1\times$</td>
+            </tr>
+            <tr class="row-highlight">
+              <td>Mackey-T3 (Zero-Shot)</td>
+              <td class="val-best">Yes</td>
+              <td class="val-best">Yes (variant-dep.)</td>
+              <td>Exact $\mathbb{R}^3$, $O(\kappa^2 d^3)$ / $O(\kappa^2(d\!+\!d^2\!+\!d^3))$</td>
+              <td>$1.1\text{--}3\times$ KV</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- Demo 2: Schematic Quantization Scaling Lab -->
+      <div class="demo-card">
+        <div class="demo-header">
+          <div class="demo-header-left">
+            <h3>Demo 1 · Proposition 1 Precision-Horizon Scaling (Schematic)</h3>
+            <p>Illustrates asymptotic linear $\Theta(\varepsilon c T)$ floating-point vs. quadratic $\Theta(\varepsilon c^2 T^2)$ per-token INT8 logit error scaling.</p>
+          </div>
+          <span class="demo-badge demo-badge-schematic">Schematic Scaling Model</span>
+        </div>
+        <div class="schematic-notice">
+          <strong>Schematic scaling model — not measured neural-network errors.</strong> Curves illustrate Proposition 1 under simplified rounding assumptions ($c=0.08$ normalized scale); absolute magnitudes and saturation levels are illustrative rather than exact per-model NaN thresholds. See the <em>Measured CAST/GNM</em> card and Section 4.3 below for empirical results.
+        </div>
+        <div class="demo-body">
+          <div class="demo-canvas-pane">
+            <canvas id="quant-canvas" width="520" height="330" aria-label="Schematic log-log plot comparing linear float and quadratic INT8 error scaling against flat isometric Mackey"></canvas>
+            <div class="canvas-hint">Log–log schematic of Proposition 1 scaling vs. global coordinate span $T=\|t\|$</div>
+          </div>
+          <div class="demo-controls-pane">
+            <div class="control-group">
+              <label>Quantization Format (Appendix A ε)</label>
+              <div class="seg-control">
+                <button class="seg-btn" data-quant-fmt="bf16">BF16 (2⁻⁷)</button>
+                <button class="seg-btn" data-quant-fmt="fp8">FP8 E4M3 (2⁻³)</button>
+                <button class="seg-btn active" data-quant-fmt="int8">INT8 (1/127)</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label>Global Coordinate Span $T=\|t\|$ <span id="quant-dist-val" class="control-value">200 m</span></label>
+              <input id="quant-dist" type="range" min="1" max="1000" step="1" value="200">
+            </div>
+
+            <div class="control-group">
+              <label>Reference Spatial Scales</label>
+              <div class="seg-control">
+                <button class="seg-btn" data-quant-preset="20">20 m</button>
+                <button class="seg-btn" data-quant-preset="73">73 m</button>
+                <button class="seg-btn" data-quant-preset="200">200 m</button>
+                <button class="seg-btn" data-quant-preset="836">836 m</button>
+              </div>
+            </div>
+
+            <div class="metrics-mini-grid">
+              <div class="metric-box">
+                <div class="metric-box-label">Canonical $\mathrm{SE}(3)$ $\mathrm{cond}_2$</div>
+                <div id="q-affine-cond" class="metric-box-val bad">40,002</div>
+                <div class="metric-box-sub">Exact $\|A\|_2^2$, $c=1$</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-box-label">Asymptotic Law (Prop. 1)</div>
+                <div id="q-horizon-regime" class="metric-box-val">Θ(ε · c²T²)</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-box-label">Mackey (Schematic)</div>
+                <div id="q-mackey-err" class="metric-box-val good">0.60% (flat)</div>
+                <div class="metric-box-sub">Uniform $T$-indep. bound</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-box-label">Affine (Schematic)</div>
+                <div id="q-affine-err" class="metric-box-val bad">&gt;100% (schematic)</div>
+              </div>
+            </div>
+
+            <div id="q-status-banner" class="status-banner info"></div>
+
+            <div class="status-banner safe" style="font-size:0.78rem;">
+              <strong>Measured CAST/GNM Reference (Real SageAttention v1.0.6 INT8):</strong>
+              Across $3\times 804$ offline campus queries ($&lt;20\,\mathrm{m}$ to $1{,}216\,\mathrm{m}$), Mackey-Icosa12 sustains <strong>0.0% non-finite outputs</strong>, whereas PRoPE and RigidPE exhibit <strong>18.9% / 21.6%</strong> overall NaN rates and <strong>54.9% / 62.8%</strong> on $\ge 100\,\mathrm{m}$ queries ($n=277$).
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- Method Section -->
+  <section id="method" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-kicker">Section 3 · Unitary Construction</div>
+        <h2 class="section-title">Mackey-$\mathrm{SE}(3)$-RoPE via Spherical $D$-Designs</h2>
+        <p class="section-lead">
+          Guided by Mackey's induced unitary representations on $L^2(S^2_\kappa)$, we discretize spherical plane waves on centrally symmetric spherical $D$-designs (or positive-weight antipodal cubature rules) with Hermitian real packing, preserving exact feature isometry and exact global $\mathbb{R}^3$ translation invariance.
+        </p>
+      </div>
+
+      <div class="formula-display">
+        $$\big[\mathcal{U}_\kappa(R, t)\,x\big]_m := \sqrt{2w_m}\,e^{i\kappa\langle\omega_m, t\rangle}\big(x_0 + i\sqrt{3}\langle R x_1, \omega_m\rangle\big), \qquad m = 1, \dots, M_h$$
+      </div>
+
+      <div class="figure-card">
+        <div class="figure-img-wrap" data-caption="Figure 2. Mackey-SE(3)-RoPE architecture and SO(3) quadrature accuracy: (a) Per-token isometric pipeline encoding each 4D geometric block into unmodified 1.00x FlashAttention/FP8/INT8 KV vectors with exact adjoint decoding; (b) FP64 SO(3) quadrature RMS error (solid) vs. exact Jacobi-Anger series bounds (dotted) across octa6, icosa12, and lebedev26.">
+          <img src="assets/figures/fig2_method_mackey_v4_3.png" loading="lazy" decoding="async" alt="Figure 2: Mackey-SE(3)-RoPE architecture and SO(3) quadrature accuracy">
+          <span class="zoom-pill">Click to enlarge</span>
+        </div>
+        <div class="figure-caption">
+          <strong>Figure 2. Mackey-$\mathrm{SE}(3)$-RoPE architecture and $\mathrm{SO}(3)$ quadrature accuracy.</strong>
+          <strong>(a)</strong> Per-token isometric pipeline encoding each 4D geometric block into unmodified $1.00\times$ FlashAttention/FP8/INT8 KV vectors with exact adjoint decoding $\mathcal{U}_\kappa^*$.
+          <strong>(b)</strong> FP64 $\mathrm{SO}(3)$ quadrature RMS error (solid) vs. exact Jacobi–Anger series bounds (dotted) across <code>octa6</code> ($p=2$), <code>icosa12</code> ($p=4$), and <code>lebedev26</code> ($p=6$, weighted degree-7 cubature), all attaining $2.2\times 10^{-16}$ isometry.
+        </div>
+      </div>
+
+<div id="demos">      <!-- Demo 1: 3D Spherical D-Design -->
+      <div class="demo-card">
+        <div class="demo-header">
+          <div class="demo-header-left">
+            <h3>Demo 2 · 3D Spherical $D$-Design &amp; Unitary Phase Packing</h3>
+            <p>Drag to rotate $S^2_\kappa$. Each antipodal pair $\pm\omega_m$ carries a unit-modulus plane wave $e^{i\kappa\langle\omega_m, t\rangle}$.</p>
+          </div>
+          <span class="demo-badge">Theorem 2 · Exact Isometry</span>
+        </div>
+        <div class="demo-body">
+          <div class="demo-canvas-pane">
+            <canvas id="sphere-canvas" width="480" height="360" aria-label="Interactive 3D sphere showing Octa6, Icosa12, and Lebedev26 antipodal nodes and complex phase dials"></canvas>
+            <div class="canvas-hint">Drag on sphere to orbit · Dashed vector $\hat{t}$ matches exact phase direction · Hands show $e^{i\kappa\langle\omega_m, t\rangle}$</div>
+          </div>
+          <div class="demo-controls-pane">
+            <div class="control-group">
+              <label>Spherical Quadrature Rule</label>
+              <div class="seg-control">
+                <button class="seg-btn" data-sphere-design="octa6">Octa6 (M=6)</button>
+                <button class="seg-btn active" data-sphere-design="icosa12">Icosa12 (M=12)</button>
+                <button class="seg-btn" data-sphere-design="lebedev26">Lebedev26 (M=26)</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label>Global Translation $\|t\|$ <span id="sphere-dist-val" class="control-value">50 m</span></label>
+              <input id="sphere-dist" type="range" min="0" max="500" step="5" value="50">
+            </div>
+
+            <div class="control-group">
+              <label>Spatial Frequency $\kappa$ <span id="sphere-kappa-val" class="control-value">0.25 rad/m</span></label>
+              <input id="sphere-kappa" type="range" min="0.05" max="0.80" step="0.05" value="0.25">
+            </div>
+
+            <div class="metrics-mini-grid">
+              <div class="metric-box">
+                <div class="metric-box-label">Theoretical Cond. Number</div>
+                <div id="m-sphere-cond" class="metric-box-val good">1.000000</div>
+                <div class="metric-box-sub">Exact $\mathcal{U}_\kappa^*\mathcal{U}_\kappa = I$</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-box-label">Quadrature Order</div>
+                <div id="m-sphere-order" class="metric-box-val">D=5, p=4 (4D -&gt; 12D)</div>
+                <div id="m-sphere-order-sub" class="metric-box-sub">Equal-weight 5-design</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-box-label">Canonical $\mathrm{SE}(3)$ Block $\|A\|_2$</div>
+                <div id="m-sphere-affine" class="metric-box-val warn">50.02×</div>
+                <div class="metric-box-sub">$(\sqrt{T^2+4}+T)/2$, $c=1$</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-box-label">Jacobi–Anger Bound (Eq. 4)</div>
+                <div id="m-sphere-bound" class="metric-box-val good">0.0002</div>
+                <div class="metric-box-sub">Unit-norm $q,k$; $\Delta t=1\,\mathrm{m}$ ($\kappa\|\Delta t\|\le 2p/e$, indep. of $\|t\|$)</div>
+              </div>
+            </div>
+
+            <button id="sphere-auto-btn" class="seg-btn" style="flex:0;">Pause Rotation</button>
+          </div>
+        </div>
+      </div>
+</div>      <div class="preset-grid">
+        <div class="preset-card">
+          <h4>Octa6-M64</h4>
+          <p>10 <code>octa6</code> bands ($D=3, p=2$) + 4D passthrough → <strong>64D KV</strong> ($d_{\mathrm{in}}=44$). Best throughput &amp; channel capacity.</p>
+        </div>
+        <div class="preset-card">
+          <h4>Adaptive-4O3I</h4>
+          <p>4 <code>octa6</code> + 3 <code>icosa12</code> + 4D → <strong>64D KV</strong> ($d_{\mathrm{in}}=32$). Balanced multi-scale angular precision.</p>
+        </div>
+        <div class="preset-card">
+          <h4>Icosa12-M64</h4>
+          <p>5 <code>icosa12</code> bands ($D=5, p=4$) + 4D → <strong>64D KV</strong> ($d_{\mathrm{in}}=24$). Highest $O((\kappa\Delta t)^4)$ $\mathrm{SO}(3)$ accuracy.</p>
+        </div>
+      </div>
+  <div class="container"><div class="figure-card"><div class="figure-img-wrap" data-caption="Figure 3. GPU implementation and streaming KV reuse."><img loading="lazy" src="assets/figures/fig_infra_systems_v4_6.png" alt="Mackey-Ray GPU implementation and streaming KV buffers"><span class="zoom-pill">Click to enlarge</span></div><div class="figure-caption"><strong>Figure 3. How the cache is reused.</strong> Each historical key and value is encoded once. A new query reads the same buffer. Attention still reads the history, but the model avoids recomputing its geometric encoding.</div></div></div>    </div>
+  </section>
+<section class="section" id="benchmarks"><div class="container"><div class="section-header chapter" id="experiments"><div class="section-kicker">Section 4</div><h2 class="section-title">Experiments</h2></div><div class="jump toc"><a href="#standard">4.1 &nbsp; Standard tasks</a><a href="#geometry">4.2 &nbsp; Generalization</a><a href="#precision">4.3 &nbsp; Low precision</a><a href="#memory">4.4 &nbsp; Spatial memory</a><a href="#ablation">4.5 &nbsp; Ablation</a><a href="#transfer">4.6 &nbsp; Zero-shot T3</a></div>        <div class="figure-card">
+          <div class="figure-img-wrap" data-caption="Figure 4. Overview across PanShot 10k video generation, DL3DV-256 scale extrapolation, controlled 200 m Sim-FP8 world-origin shift stress test, and Physical-FP8 occluded depth.">
+            <img src="assets/figures/fig1_teaser_v4_3.png" loading="lazy" decoding="async" alt="Figure 4: Overview across PanShot 10k, DL3DV-256 scale, Sim-FP8, and Physical-FP8">
+            <span class="zoom-pill">Click to enlarge</span>
+          </div>
+          <div class="figure-caption">
+            <strong>Figure 4. Overview across video generation, geometric generalization, and low-precision stability.</strong>
+            (a) PanShot 10k single-clip qualitative comparison and tracked yaw (Clip #006; inset summarizes all 272 clips, single seed);
+            (b) Zero-shift BF16 scale extrapolation on DL3DV-256 (99 scenes, single seed; $+1.45\,\mathrm{dB}$ for Mackey-Adapt. and $+1.47\,\mathrm{dB}$ for Mackey-Icosa12 vs. RayRoPE at $10\times$);
+            (c) Controlled DL3DV-256 Sim-FP8 world-origin shift stress test (99 scenes, single seed, $\Delta\mathrm{PSNR}=\mathrm{FP8}-\mathrm{BF16}$: at $200\,\mathrm{m}$ shift, PRoPE drops $4.011\,\mathrm{dB}$ and RigidPE drops $7.353\,\mathrm{dB}$ vs. $0.011\,\mathrm{dB}$ for Mackey-Octa6);
+            (d) Zero-shift wide-span occluded depth ($\delta_1\%$, mean over seeds/folds) under Physical-FP8 KV storage.
+          </div>
+        </div>
+</div></section><section class="section paper"><div class="container"><div class="section-header chapter" id="standard"><div class="section-kicker">Section 4.1</div><h2 class="section-title">Standard 3D Attention Tasks</h2></div><div id="clips">            <h4 style="margin:0 0 8px;">Table 3A · PanShot 10k Camera Adapters (Wan2.1-1.3B, 272 Clips, 1-Seed)</h4>
+            <div class="table-wrap">
+              <table class="paper-table">
+                <thead>
+                  <tr>
+                    <th>Camera Adapter (192D KV)</th>
+                    <th>Params↓</th>
+                    <th>VGGT CamMC↓</th>
+                    <th>Pi3X CamMC↓</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>UCPE (reference, write-once)</td>
+                    <td>35.45M</td>
+                    <td>26.19</td>
+                    <td>25.91</td>
+                  </tr>
+                  <tr class="row-highlight">
+                    <td>Ray-Mackey (ours, write-once)</td>
+                    <td class="val-best">28.81M (−18.7%)</td>
+                    <td class="val-best">23.39 (−10.7%)</td>
+                    <td class="val-best">23.49 (−9.3%)</td>
+                  </tr>
+                  <tr>
+                    <td>MeRoPE (local repro., Q-dep.)</td>
+                    <td>35.45M</td>
+                    <td><strong>21.96</strong></td>
+                    <td><strong>21.23</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-note">Single seed, $H=1, d=192$ KV. Local MeRoPE reproduction is extended to 192D without VGGT-$\Omega$ and not directly ranked against its original paper.</div>
+<article class="film" id="film-pan"><div class="film-heading"><div><small>PanShot · #006 · Figure 4a</small><h3>Camera control on PanShot</h3></div><a download href="media/p006.mp4">MP4 ↓</a></div>
+ <p>The white line shows the requested yaw and the colored lines show VGGT estimates. CamMC measures rotation and translation across all 81 frames.</p><div class="jump choices"></div><details class="others"><summary>Additional comparisons</summary><div class="jump"></div></details><video aria-label="Camera control on PanShot" style="--ar:1536/700" src="media/p006.mp4" poster="media/p006.jpg" controls muted playsinline loop preload="none"></video>
+ <div class="film-tools"><button data-step="-1" aria-label="Previous frame">−1 frame</button><button data-step="1" aria-label="Next frame">+1 frame</button><select aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select><output>00:00</output></div><p class="case-note" aria-live="polite"></p></article></div>            <h4 style="margin:0 0 8px;">Table 3B · DL3DV-256 NVS &amp; Scale Extrapolation (PSNR↑, 99 Scenes, 1-Seed)</h4>
+            <div class="table-wrap">
+              <table class="paper-table">
+                <thead>
+                  <tr>
+                    <th>Method (Params / KV)</th>
+                    <th>1× ID</th>
+                    <th>3× Scale</th>
+                    <th>10× Scale</th>
+                    <th>10× Drop</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>PRoPE (94.1M / 64D)</td>
+                    <td>20.29</td>
+                    <td>18.74</td>
+                    <td>13.58</td>
+                    <td class="val-bad">−6.71</td>
+                  </tr>
+                  <tr>
+                    <td>RigidPE (92.3M / 60D)</td>
+                    <td>20.71</td>
+                    <td>18.25</td>
+                    <td>12.35</td>
+                    <td class="val-bad">−8.36</td>
+                  </tr>
+                  <tr>
+                    <td>RayRoPE (off., 97.7M / 72D)</td>
+                    <td><strong>21.75</strong></td>
+                    <td>18.92</td>
+                    <td>14.73</td>
+                    <td>−7.02</td>
+                  </tr>
+                  <tr class="row-highlight">
+                    <td>Mackey-Octa6 (85.3M / 64D)</td>
+                    <td>20.81</td>
+                    <td class="val-best">18.98</td>
+                    <td>15.82</td>
+                    <td>−4.99</td>
+                  </tr>
+                  <tr class="row-highlight">
+                    <td>Mackey-Adapt. (79.9M / 64D)</td>
+                    <td>20.72</td>
+                    <td>18.83</td>
+                    <td>16.18</td>
+                    <td>−4.53</td>
+                  </tr>
+                  <tr class="row-highlight">
+                    <td>Mackey-Icosa12 (76.4M / 64D)</td>
+                    <td>20.28</td>
+                    <td>18.66</td>
+                    <td class="val-best">16.20</td>
+                    <td class="val-best">−4.09</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-note">4-view LVSM-Base on DL3DV-10K (99 test scenes, single seed).</div>
+<article class="film" id="film-dl3dv"><div class="film-heading"><div><small>DL3DV-256 · Novel-view synthesis</small><h3>Scale and coordinate shifts in eight scenes</h3></div><a download href="media/dl3dv.mp4">MP4 ↓</a></div>
+ <p>Each scene has a held-out reference photo at left. Compare the two rightmost Mackey outputs with PRoPE and RigidPE. The top row scales distances by 10× at zero shift. The bottom row shifts the origin by 50 m under SageAttention INT8. Pause to inspect each independent scene.</p><video aria-label="Scale and coordinate shifts in eight scenes" style="--ar:1280/672" src="media/dl3dv.mp4" poster="media/dl3dv.jpg" controls muted playsinline loop preload="none"></video>
+ <div class="film-tools"><button data-step="-1" aria-label="Previous frame">−1 frame</button><button data-step="1" aria-label="Next frame">+1 frame</button><select aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select><output>00:00</output></div></article></div></section><section class="section paper"><div class="container"><div class="section-header chapter" id="geometry"><div class="section-kicker">Section 4.2</div><h2 class="section-title">Geometric Generalization</h2></div><h4>Table 4A · RealEstate10K → DL3DV-898</h4><div class="table-wrap"><table class="paper-table"><thead><tr><th>Method</th><th>Parameters</th><th>In-domain</th><th>Zero-shot</th><th>DL3DV 3×</th></tr></thead><tbody><tr><td>PRoPE</td><td>28.0 M</td><td><b>23.04</b></td><td>18.98</td><td>18.24</td></tr><tr><td>Mackey + 2D RoPE</td><td>26.4 M</td><td>22.82</td><td>19.46</td><td>18.54</td></tr><tr class="row-highlight"><td>Mackey-Octa6</td><td>26.0 M</td><td>22.55</td><td><b>19.73</b></td><td><b>18.71</b></td></tr></tbody></table></div><p class="table-note">BF16 PSNR in dB, higher is better. With one training seed, Mackey-Octa6 gains 0.75 dB over PRoPE on the held-out dataset and 0.47 dB at 3× scale.</p><h4>Table 4B · RealEstate10K camera motion</h4><div class="table-wrap"><table class="paper-table"><thead><tr><th>Method</th><th>Reference-normalized 10×</th><th>Motion 2–4×</th><th>Motion ≥4×</th><th>Calibrated mean</th></tr></thead><tbody><tr><td>PRoPE</td><td><b>21.13</b></td><td>14.15</td><td>12.65</td><td>17.67</td></tr><tr><td>Mackey + 2D RoPE</td><td>20.91</td><td>14.62</td><td>13.23</td><td>17.67</td></tr><tr class="row-highlight"><td>Mackey-Octa6</td><td>20.82</td><td><b>14.68</b></td><td><b>13.41</b></td><td><b>17.96</b></td></tr></tbody></table></div><p class="table-note">BF16 PSNR in dB across 87 clips and three seeds. Each model has 41.65 M parameters and a 9.28 MiB INT8 cache budget. The last column averages three calibrated tasks with equal weight.</p><div class="figure-card">          <div class="figure-img-wrap" data-caption="Figure 5. Zero-shot real metric-scale driving without inference-time rescaling on nuScenes-mini scene-0757 (27.6 m, frame 60, BF16; shortest of 8 raw trajectories and the only case with clean forward direction under both estimators).">
+            <img src="assets/figures/fig_nusc_0757_main_v4_6.png" loading="lazy" decoding="async" alt="Figure 5: Zero-shot real metric-scale driving on nuScenes-mini scene-0757">
+            <span class="zoom-pill">Click to enlarge</span>
+          </div>
+          <div class="figure-caption">
+            <strong>Figure 5. Zero-shot real metric-scale driving without inference-time rescaling (nuScenes-mini <code>scene-0757</code>, 27.6 m, frame 60, BF16; single generation).</strong>
+            Raw UCPE collapses visually at metric scale, whereas Ray-Mackey remains coherent and on-course without rescaling ($6.2^\circ/7.8^\circ$ direction error). Right panel shows offline oracle rescaling of UCPE by $1/27.6$ as a qualitative control isolating scale sensitivity. Across all 8 raw nuScenes-mini trajectories ($27.6\text{--}251.8\,\mathrm{m}$), <code>scene-0757</code> is the shortest and the only case with clean forward direction under both estimators; longer $163\text{--}252\,\mathrm{m}$ drives reverse direction ($>90^\circ$) and are documented in Appendix Figure S2.
+          </div>
+        </div>
+<article class="film" id="film-drive"><div class="film-heading"><div><small>nuScenes-mini · 0757 · Figure 5</small><h3>Driving at the original metric scale</h3></div><a download href="media/0757.mp4">MP4 ↓</a></div>
+ <p>Both adapters receive the same raw metric path, without rescaling. The first clip is the shortest of eight evaluated routes. Direction control remains challenging over longer routes.</p><div class="jump choices"></div><details class="others"><summary>Additional comparisons</summary><div class="jump"></div></details><video aria-label="Driving at the original metric scale" style="--ar:1664/548" src="media/0757.mp4" poster="media/0757.jpg" controls muted playsinline loop preload="none"></video>
+ <div class="film-tools"><button data-step="-1" aria-label="Previous frame">−1 frame</button><button data-step="1" aria-label="Next frame">+1 frame</button><select aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select><output>00:00</output></div><p class="case-note" aria-live="polite"></p></article></div></section><section class="section paper"><div class="container"><div class="section-header chapter" id="precision"><div class="section-kicker">Section 4.3</div><h2 class="section-title">Low-Precision Stability over Real Spatial Extent</h2></div>        <h4 style="margin:0 0 8px;">Physical-FP8 KV Robustness on Occluded Depth (Zero Artificial Shift, $\delta_1\%\uparrow$)</h4>
+        <div class="table-wrap">
+          <table class="paper-table">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Coord. Policy</th>
+                <th>nuScenes BF16</th>
+                <th>nuScenes Phys-FP8</th>
+                <th>MatrixCity BF16</th>
+                <th>MatrixCity Phys-FP8</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-highlight">
+                <td>Mackey-Octa6 (13.6M / 10.0M)</td>
+                <td>Global (frozen)</td>
+                <td class="val-best">51.13</td>
+                <td class="val-best">51.12</td>
+                <td class="val-best">80.05</td>
+                <td class="val-best">80.05</td>
+              </tr>
+              <tr>
+                <td>PRoPE-d44 (= params)</td>
+                <td>Global</td>
+                <td>46.57</td>
+                <td class="val-bad">43.44</td>
+                <td>67.15</td>
+                <td>66.81</td>
+              </tr>
+              <tr>
+                <td>PRoPE-d44 (= params)</td>
+                <td>Causal SEB</td>
+                <td>46.66</td>
+                <td>46.65</td>
+                <td>67.09</td>
+                <td>67.19</td>
+              </tr>
+              <tr>
+                <td>PRoPE-d44 (= params)</td>
+                <td>SEB + Train $D(\alpha^*)$</td>
+                <td>—</td>
+                <td>46.67</td>
+                <td>—</td>
+                <td>67.28</td>
+              </tr>
+              <tr>
+                <td>PRoPE-d44 (= params)</td>
+                <td>Raw-BF16 Local</td>
+                <td>46.65</td>
+                <td>—</td>
+                <td>67.11</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>PRoPE-d64 (+ cap.)</td>
+                <td>Global</td>
+                <td>47.84</td>
+                <td>45.37</td>
+                <td>68.36</td>
+                <td>67.49</td>
+              </tr>
+              <tr>
+                <td>PRoPE-d64 (+ cap.)</td>
+                <td>SEB + Train $D(\alpha^*)$</td>
+                <td>47.74<sup>†</sup></td>
+                <td>47.71</td>
+                <td>68.24<sup>†</sup></td>
+                <td>68.51</td>
+              </tr>
+              <tr>
+                <td>RayRoPE (Q-dep.)<sup>r</sup></td>
+                <td>Global</td>
+                <td>—<sup>s</sup></td>
+                <td>—<sup>s</sup></td>
+                <td>77.56</td>
+                <td>77.52</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-note">
+          Matches Paper Table 5 (nuScenes: 7 large-span streets, 3 seeds × 2 folds; MatrixCity: 18 held-out closed loops, 2 seeds × 2 folds).
+          <sup>†</sup>SEB BF16 reference.
+          <sup>r</sup>Latency ratios ($6.7\times$ slower on MatrixCity, $10.5\times$ on nuScenes) are from archived H100 physical-INT8/SageAttention revisit benchmarks, not re-timed in this Physical-FP8 table.
+          <sup>s</sup>nuScenes RayRoPE has only Seed 0 ($53.23\%$ vs. Seed-0 Mackey $50.56\%$, $p=.17$; full 1-seed table in Appendix E).
+        </div>
+<article class="film" id="film-depth"><div class="film-heading"><div><small>nuScenes-mini · Additional qualitative example</small><h3>Reading depth in global coordinates</h3></div><a download href="media/depth.mp4">MP4 ↓</a></div>
+ <p>The front camera and LiDAR references appear above the depth and occupancy predictions. Compare native Mackey-Adaptive and zero-shot T3 on the right. This archived example uses raw map coordinates and different model variants from the main FP8 benchmark.</p><video aria-label="Reading depth in global coordinates" style="--ar:1280/768" src="media/depth.mp4" poster="media/depth.jpg" controls muted playsinline loop preload="none"></video>
+ <div class="film-tools"><button data-step="-1" aria-label="Previous frame">−1 frame</button><button data-step="1" aria-label="Next frame">+1 frame</button><select aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select><output>00:00</output></div></article><div id="cast-nav">      <div class="section-header">
+        <div class="section-kicker">CAST / GNM · Table 6</div>
+        <h3 class="section-title">Campus Mobile Robot Navigation under Native Global SLAM Coordinates</h3>
+        <p class="section-lead">
+          Offline trajectory-prediction evaluation on <strong>CAST/GNM</strong> real-world campus trajectories ($3$ seeds $\times$ $804$ paired queries across $268$ held-out trajectories; native global SLAM norms span $&lt;20\,\mathrm{m}$ to $1{,}216\,\mathrm{m}$, median $62.3\,\mathrm{m}$) using unmodified <code>sageattention==1.0.6</code> INT8.
+        </p>
+      </div>
+      <!-- Table 6 -->
+      <div class="table-wrap">
+        <table class="paper-table">
+          <thead>
+            <tr>
+              <th>Method (Params)</th>
+              <th>FP32 Native ADE↓</th>
+              <th>Sage INT8 Native (Fail%)</th>
+              <th>Sage Start-Rec. ADE↓</th>
+              <th>≥100 m INT8 ADE (Fail%)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-highlight">
+              <td>Mackey-Icosa12 (17.9M)</td>
+              <td>0.1865 m</td>
+              <td class="val-best">0.1877 m (0.0%)</td>
+              <td>0.1877 m</td>
+              <td class="val-best">0.3618 m (0.0%)</td>
+            </tr>
+            <tr>
+              <td>PRoPE (18.8M)</td>
+              <td class="val-best">0.1778 m</td>
+              <td>0.2792 m<sup>†</sup> (<span class="val-bad">18.9%</span>)</td>
+              <td class="val-best">0.1774 m</td>
+              <td>0.8170 m<sup>†</sup> (<span class="val-bad">54.9%</span>)</td>
+            </tr>
+            <tr>
+              <td>RigidPE (18.6M)</td>
+              <td>0.1799 m</td>
+              <td>0.3721 m<sup>†</sup> (<span class="val-bad">21.6%</span>)</td>
+              <td>0.1797 m</td>
+              <td>1.0066 m<sup>†</sup> (<span class="val-bad">62.8%</span>)</td>
+            </tr>
+            <tr>
+              <td>Plücker (18.8M)</td>
+              <td class="val-bad">1.1710 m</td>
+              <td class="val-bad">1.1405 m (0.0%)</td>
+              <td>0.2493 m</td>
+              <td class="val-bad">1.5888 m (0.0%)</td>
+            </tr>
+            <tr>
+              <td>No-Pose Mem (18.8M)</td>
+              <td>0.3440 m</td>
+              <td>0.3443 m (0.0%)</td>
+              <td>0.3443 m</td>
+              <td>0.6846 m (0.0%)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-note">
+        <sup>†</sup>Computed on surviving finite predictions only (1,956 pairs across 222 trajectories for PRoPE; 1,890 pairs across 214 trajectories for RigidPE), which may underestimate the practical gap due to survivor bias. Pose-only baselines: Zero 1.0739 m, Const-Vel 0.2257 m, Straight-to-Goal 0.2229 m. Under FP32 and Sage Start-Rec., 268-trajectory clustered bootstrap 95% CIs between Mackey-Icosa12 and PRoPE/RigidPE include zero (no statistically detectable difference).
+      </div>
+
+      <!-- Full Figure 6 with RGB Projections -->
+      <div class="figure-card">
+        <div class="figure-img-wrap" data-caption="Figure 6. Selected illustrative offline trajectory predictions on real-world CAST/GNM campus trajectories under native global SLAM coordinates and real SageAttention (v1.0.6) INT8 across Near-Origin (19.8 m), Mid-Campus (72.8 m), and Far-Campus (836.0 m).">
+          <img src="assets/figures/fig_cast_nav_v4_6.png" loading="lazy" decoding="async" alt="Figure 6: Qualitative CAST/GNM campus navigation trajectories with RGB projection and BEV">
+          <span class="zoom-pill">Click to enlarge</span>
+        </div>
+        <div class="figure-caption">
+          <strong>Figure 6. Selected illustrative offline trajectory predictions on real-world CAST/GNM campus trajectories under native global SLAM coordinates and real SageAttention (v1.0.6) INT8.</strong>
+          Evaluated at each episode's middle benchmark query frame (<code>frac=0.50</code>) using separately saved seed-42 visualization checkpoints trained with the identical recipe. Left: front-view RGB with projected 5-step trajectories. Middle: ego-frame 5-step BEV vs. human ground truth. Right: goal image token. At 836.0 m, both PRoPE and RigidPE output <code>NaN</code> while Mackey-Icosa12 (0.06 m ADE) stays aligned with ground truth.
+        </div>
+      </div>
+<article class="film" id="film-cast"><div class="film-heading"><div><small>CAST / GNM · Offline replay · SageAttention INT8</small><h3>How do predictions change along a campus route?</h3></div><a download href="media/cast.mp4">MP4 ↓</a></div>
+ <p>Follow the same observation in the front camera, the five-step prediction and the global map. The three episodes progress from near the SLAM origin to far across campus. The inspector below isolates individual predictions.</p><video aria-label="How do predictions change along a campus route?" style="--ar:1488/496" src="media/cast.mp4" poster="media/cast.jpg" controls muted playsinline loop preload="none"></video>
+ <div class="film-tools"><button data-step="-1" aria-label="Previous frame">−1 frame</button><button data-step="1" aria-label="Next frame">+1 frame</button><select aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select><output>00:00</output></div></article>      <div class="demo-card">
+        <div class="demo-header">
+          <div class="demo-header-left">
+            <h3>Demo 3 · Real-World CAST/GNM Interactive Trajectory Inspector</h3>
+            <p>Verbatim archived 5-step ego-frame predictions from <code>figure5_trace.json</code> (seed-42 visualization checkpoints, real SageAttention INT8, frozen streaming KV-cache).</p>
+          </div>
+          <span class="demo-badge">Verbatim Archived Data</span>
+        </div>
+        <div class="demo-body">
+          <div class="demo-canvas-pane">
+            <canvas id="cast-canvas" width="480" height="380" aria-label="Interactive bird's-eye-view plot of real CAST/GNM 5-step robot trajectories comparing Mackey-Icosa12, PRoPE, RigidPE, Plucker, and human ground truth"></canvas>
+            <div class="film-tools cast-player"><button id="cast-play">▶ Replay</button><input type="range" min="0" max="5" value="5" id="cast-step" aria-label="Prediction step"><output id="cast-count">5 / 5</output></div><div class="canvas-hint">Black dashed: Human Ground Truth · Triangle: Robot Ego Frame (0, 0) · Axis sign matches Paper Fig. 6</div>
+          </div>
+          <div class="demo-controls-pane">
+            <div class="control-group">
+              <label>Select Real Outdoor Campus Episode</label>
+              <div class="seg-control">
+                <button class="seg-btn" data-cast-row="0">Near (19.8m)</button>
+                <button class="seg-btn" data-cast-row="1">Mid (72.8m)</button>
+                <button class="seg-btn active" data-cast-row="2">Far (836.0m)</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label>Toggle Methods on BEV Plot</label>
+              <div class="chip-row">
+                <span class="method-chip" data-cast-toggle="gt"><span class="chip-swatch" style="background:#0f172a"></span>Human GT</span>
+                <span class="method-chip" data-cast-toggle="mackey_icosa12_2drope"><span class="chip-swatch" style="background:#0d7377"></span>Mackey-Icosa12</span>
+                <span class="method-chip" data-cast-toggle="prope"><span class="chip-swatch" style="background:#2563eb"></span>PRoPE</span>
+                <span class="method-chip" data-cast-toggle="rigidpe"><span class="chip-swatch" style="background:#d97706"></span>RigidPE</span>
+                <span class="method-chip" data-cast-toggle="plucker"><span class="chip-swatch" style="background:#7c3aed"></span>Plücker</span>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label>Archived 5-Step ADE (Seed 42, SageAttention INT8)</label>
+              <div id="cast-ade-list" class="cast-ade-list"></div>
+            </div>
+
+            <div id="cast-scene-summary" class="status-banner danger"></div>
+          </div>
+        </div>
+      </div>
+</div></div></section><section class="section paper"><div class="container"><div class="section-header chapter" id="memory"><div class="section-kicker">Section 4.4</div><h2 class="section-title">Reusable Spatial Memory and Streaming Efficiency</h2><p class="section-lead">FMUR-8 tests whether a query can retrieve landmarks from a frozen map. The H100 measurements isolate the cost of querying a growing history. At 112.6k tokens, fused Mackey-Octa6 takes 18.24 ms per layer, compared with 46.50 ms for compiled MeRoPE re-encoding keys and 72.35 ms for keys and values.</p></div>        <div class="figure-card">
+          <div class="figure-img-wrap" data-caption="Figure 7. Real-SageAttention stability, FMUR-8 reusable spatial memory Pareto, and H100 streaming operator latency vs. compiled MeRoPE.">
+            <img src="assets/figures/fig3_stability_memory_pareto_v4_3.png" loading="lazy" decoding="async" alt="Figure 7: Real SageAttention stability, FMUR-8 Pareto, and H100 latency vs MeRoPE">
+            <span class="zoom-pill">Click to enlarge</span>
+          </div>
+          <div class="figure-caption">
+            <strong>Figure 7. Real-SageAttention stability, reusable spatial memory Pareto, and H100 streaming latency.</strong>
+            <strong>(a)</strong> Layer-0 real-SageAttention (v1.0.6) error across seven real nuScenes streets ($0.52\%$ native Mackey-Octa6 vs. $6.99\%$ PRoPE with exact SEB + oracle $D(\alpha^*)$).
+            <strong>(b)</strong> FMUR-8 isolated H100 accuracy vs. log query latency ($74.13\%$ Mackey Frozen INT8 in $5.22\,\mathrm{ms}$ vs. $27.76\%$ PRoPE; query-dependent RayRoPE reaches $87.39\%$ at $30.11\,\mathrm{ms}$ / $5.77\times$ latency).
+            <strong>(c)</strong> Per-layer frozen-history operator latency ($28.2\text{k}\text{--}112.6\text{k}$ tokens): fused Triton Mackey-Octa6 ($18.24\,\mathrm{ms}$) is $2.55\times$ faster than compiled K-only MeRoPE ($46.50\,\mathrm{ms}$) and $3.97\times$ faster than compiled K+V MeRoPE ($72.35\,\mathrm{ms}$); implementation-specific benchmark.
+          </div>
+        </div>
+</div></section><section class="section paper"><div class="container"><div class="section-header chapter" id="ablation"><div class="section-kicker">Section 4.5</div><h2 class="section-title">Mechanistic Ablation · SO(3) Coupling versus Generic Fourier Features</h2></div>        <div class="figure-card">
+          <div class="figure-img-wrap" data-caption="Figure 8. SO(3)-coupling ablation against matched-compute-graph generic Fourier features across 8 unseen global 3D rotations.">
+            <img src="assets/figures/fig4_mechanistic_fourier_v4_3.png" loading="lazy" decoding="async" alt="Figure 8: SO(3)-coupling ablation against generic Fourier features">
+            <span class="zoom-pill">Click to enlarge</span>
+          </div>
+          <div class="figure-caption">
+            <strong>Figure 8. $\mathrm{SO}(3)$-coupling ablation against matched-compute-graph generic Fourier features (8 unseen global 3D rotations; bars: mean $\pm$ SD, callouts: 95% CI).</strong>
+            (a) On Softmax KV cross-view tasks, Mackey-Octa6 outperforms Joint Fourier by $+25.58\,\mathrm{pp}$ (CI $[+20.28, +31.04]$) on occluded landmark recall and $+5.98\,\mathrm{pp}$ (CI $[+3.82, +8.20]$) on nuScenes→KITTI depth.
+            (b) On pose-only 64 KiB Delta-Rule retrieval (MC32, nu24), Joint Fourier and Mackey-Hybrid lead, illustrating the trade-off between cross-view geometric generalization and high-frequency pose addressing.
+          </div>
+        </div>
+</div></section><section class="section paper"><div class="container"><div class="section-header chapter" id="transfer"><div class="section-kicker">Section 4.6</div><h2 class="section-title">Zero-Shot Extension to Pretrained Models</h2><p class="section-lead">Mackey-T3 adapts frozen models without retraining. The examples follow Figure S1 panels a–c. Each offset shifts the coordinate origin while holding local camera motion fixed.</p></div>          <div class="figure-card" style="margin:0;">
+            <div class="figure-img-wrap" data-caption="Zero-shot Mackey-T3 lifting (Appendix Fig. S1): controlled coordinate-shift stress tests on (a) HY-WorldPlay-5.29B (Sim-QK-INT8), (b) HandQuery 3D hand mesh (real SageAttention 1.0.6 INT8), and (c) DreamX-World-5B (real SageAttention INT8, 1.10x KV). Full 6-checkpoint suite also includes HY-WorldPlay-8.56B, Matrix-Game-3.5-5B, and GTA.">
+              <img src="assets/figures/figS2_t3_stress_qualitative.png" loading="lazy" decoding="async" alt="Zero-shot Mackey-T3 stress tests on HY-WorldPlay-5.29B, HandQuery, and DreamX-World-5B">
+              <span class="zoom-pill">Click to enlarge</span>
+            </div>
+            <div class="figure-caption">
+              <strong>Zero-Shot Mackey-T3 Lifting (Appendix Fig. S1):</strong> Controlled coordinate-shift stress tests on <strong>(a)</strong> HY-WorldPlay-5.29B under Sim-QK-INT8, <strong>(b)</strong> HandQuery 3D hand mesh under real SageAttention 1.0.6 INT8, and <strong>(c)</strong> DreamX-World-5B under real SageAttention INT8 with $1.10\times$ KV. The full six-checkpoint evaluation in Section 4.6 also includes HY-WorldPlay-8.56B, Matrix-Game-3.5-5B, and GTA.
+            </div>
+          </div>
+<article class="film" id="film-worldplay"><div class="film-heading"><div><small>HY-WorldPlay-5.29B · Simulated QK INT8 · Figure S1a</small><h3>Keeping the camera moving after a 500 m shift</h3></div><a download href="media/worldplay.mp4">MP4 ↓</a></div>
+ <p>Watch the approach to the building. Both panels use the same global offset. Mackey-T3 retains the forward motion without retraining. The offset changes the coordinate origin, not the length of the camera path.</p><video aria-label="Keeping the camera moving after a 500 m shift" style="--ar:1312/416" src="media/worldplay.mp4" poster="media/worldplay.jpg" controls muted playsinline loop preload="none"></video>
+ <div class="film-tools"><button data-step="-1" aria-label="Previous frame">−1 frame</button><button data-step="1" aria-label="Next frame">+1 frame</button><select aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select><output>00:00</output></div></article><article class="film" id="film-world-reel"><div class="film-heading"><div><small>HY-WorldPlay · Extended examples</small><h3>Six camera and quantization comparisons</h3></div><a download href="media/world-reel.mp4">MP4 ↓</a></div>
+ <p>The top left is the unshifted BF16 reference. Compare PRoPE at top right with the two T3 outputs below. Each segment labels its offset and simulated quantization mode. The 10 km example is a coordinate shift.</p><div class="jump reel"><button data-seg="0">Castle</button><button data-seg="1">Beach</button><button data-seg="2">Knight</button><button data-seg="3">Moons</button><button data-seg="4">QKV test</button><button data-seg="5">Yaw</button></div><video aria-label="Six camera and quantization comparisons" style="--ar:1280/816" src="media/world-reel.mp4" poster="media/world-reel.jpg" controls muted playsinline loop preload="none"></video>
+ <div class="film-tools"><button data-step="-1" aria-label="Previous frame">−1 frame</button><button data-step="1" aria-label="Next frame">+1 frame</button><select aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select><output>00:00</output></div></article><article class="film" id="film-handquery"><div class="film-heading"><div><small>HandQuery · SageAttention INT8 · Figure S1b</small><h3>Preserving the shape of a moving hand</h3></div><a download href="media/handquery.mp4">MP4 ↓</a></div>
+ <p>The left mesh is the BF16 model reference. At +200 m, compare the fingers and palm in the middle and right panels. Mackey-T3 keeps the mean per-vertex error near 0.2 mm relative to the reference.</p><video aria-label="Preserving the shape of a moving hand" style="--ar:1280/480" src="media/handquery.mp4" poster="media/handquery.jpg" controls muted playsinline loop preload="none"></video>
+ <div class="film-tools"><button data-step="-1" aria-label="Previous frame">−1 frame</button><button data-step="1" aria-label="Next frame">+1 frame</button><select aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select><output>00:00</output></div></article><article class="film" id="film-dreamx"><div class="film-heading"><div><small>DreamX-World-5B · SageAttention INT8 · Figure S1c</small><h3>A 1 km shift with the same local camera path</h3></div><a download href="media/dreamx.mp4">MP4 ↓</a></div>
+ <p>Left is the unshifted BF16 reference. At +1 km, E-PRoPE produces non-finite values, shown in black in the center. Mackey-T3 on the right produces finite RGB frames without retraining.</p><video aria-label="A 1 km shift with the same local camera path" style="--ar:1920/352" src="media/dreamx.mp4" poster="media/dreamx.jpg" controls muted playsinline loop preload="none"></video>
+ <div class="film-tools"><button data-step="-1" aria-label="Previous frame">−1 frame</button><button data-step="1" aria-label="Next frame">+1 frame</button><select aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select><output>00:00</output></div></article></div></section><section class="section paper"><div class="container"><div class="section-header chapter" id="related"><div class="section-kicker">Section 5</div><h2 class="section-title">Related Work</h2><p class="section-lead">The paper connects rotary position encoding with geometric attention, multi-view reconstruction and camera-controlled world models. The key distinction for streaming is whether each new query requires the model to encode historical tokens again.</p></div></div></section><section class="section paper"><div class="container"><div class="section-header chapter" id="conclusion"><div class="section-kicker">Section 6</div><h2 class="section-title">Limitations and Conclusion</h2><p class="section-lead">Mackey preserves feature norms and exact global translation invariance while approximating continuous rotations. This enables write-once memory and stable low-precision inference. Query-dependent methods can achieve lower in-domain error, and the finite frequency range limits long-distance camera control.</p></div></div></section><section class="section paper"><div class="container"><div class="section-header chapter" id="appendix"><div class="section-kicker">Supplementary material</div><h2 class="section-title">Appendix</h2></div><p><a href="#transfer">B · Zero-shot diagnostics and Figure S1 ↑</a></p><h3>C · PanShot motion-scale probe</h3><article class="film" id="film-motion"><div class="film-heading"><div><small>Ray-Mackey · Controlled forward translation · Seed 3</small><h3>How far does the generated camera move?</h3></div><a download href="media/motion.mp4">MP4 ↓</a></div>
+ <p>The columns request 1 m and 2 m of forward translation. Compare the original checkpoint above with a 0.75× value and decoding frequency scale below. Across six seeds, this adjustment increased motion amplitude at 2 m by 18.2% but reduced it at 0.25 m by 14.3%.</p><video aria-label="How far does the generated camera move?" style="--ar:832/480" src="media/motion.mp4" poster="media/motion.jpg" controls muted playsinline loop preload="none"></video>
+ <div class="film-tools"><button data-step="-1" aria-label="Previous frame">−1 frame</button><button data-step="1" aria-label="Next frame">+1 frame</button><select aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select><output>00:00</output></div></article><h3>D · Driving at larger scales</h3>  <div class="container"><details style="margin:24px 0"><summary style="cursor:pointer;color:#0d7377;font-weight:600">Appendix Figure S2 · Long-range driving diagnostics</summary><img alt="Three long-range driving comparisons" style="width:100%" loading="lazy" src="assets/figures/figS2_nuscenes_failure_modes.png"></details></div><h3>E · Novel-view synthesis</h3>          <div class="figure-card" style="margin:0;">
+            <div class="figure-img-wrap" data-caption="DL3DV-256 qualitative stress tests (Appendix Fig. S3): Canonical 0 m, +50 m Sim-QKV-INT8 coordinate shift, 10x scale extrapolation, and +500 m fisheye coordinate-shift stress across 99 held-out scenes.">
+              <img src="assets/figures/figS3_dl3dv_stress_qualitative.png" loading="lazy" decoding="async" alt="DL3DV-256 qualitative stress tests: Canonical, +50m Sim-QKV-INT8, 10x scale, and +500m fisheye">
+              <span class="zoom-pill">Click to enlarge</span>
+            </div>
+            <div class="figure-caption">
+              <strong>DL3DV-256 Qualitative Stress Tests (Appendix Fig. S3):</strong> Four stress regimes — Canonical ($0\,\mathrm{m}$), $+50\,\mathrm{m}$ Sim-QKV-INT8 coordinate shift, $10\times$ scale extrapolation, and $+500\,\mathrm{m}$ fisheye coordinate-shift stress. Badges report mean PSNR across 99 held-out scenes.
+            </div>
+          </div>
+</div></section><section id="bibtex" class="section section-alt">    <div class="container container-narrow">
+      <div class="section-header">
+        <div class="section-kicker">Citation</div>
+        <h2 class="section-title">BibTeX</h2>
+        
+      </div>
+      <div class="bibtex-wrap">
+        <button id="copy-bibtex-btn" class="copy-btn">Copy BibTeX</button>
+        <pre><code id="bibtex-code" style="background:none;color:inherit;padding:0;"></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p style="margin:0 0 6px;"><strong>Mackey-$\mathrm{SE}(3)$-RoPE: A Unitary Geometric Encoding for 3D Attention</strong></p>
+      <p style="margin:0;">Qiuzhen College, Tsinghua University &nbsp;·&nbsp; Institute of Artificial Intelligence, China Telecom (TeleAI) &nbsp;·&nbsp; Tsinghua University</p>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure preview">
+    <div class="lightbox-inner">
+      <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Close enlarged figure">&times;</button>
+      <img id="lightbox-img" src="" alt="">
+      <div id="lightbox-cap" class="lightbox-cap"></div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/cast_data.js"></script>
+  <script src="js/demos.js"></script>
+<script src="js/video.js"></script><script src="js/films.js"></script></body>
+</html>
