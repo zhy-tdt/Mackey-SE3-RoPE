@@ -60,16 +60,31 @@
       <div class="affiliations">
         <span><sup>1</sup>Qiuzhen College, Tsinghua University</span>
         <span><sup>2</sup>Institute of Artificial Intelligence, China Telecom (TeleAI)</span>
-        <span><sup>3</sup>Tsinghua University</span>
+        <span><sup>3</sup>Department of Electronic Engineering, Tsinghua University</span>
       </div>
 
       <div class="author-notes">
         <sup>*</sup>Equal contribution. &nbsp;&nbsp; <sup>†</sup>Corresponding authors.
       </div>
 
-      <div class="btn-row"><a class="btn btn-primary" href="#watch">▶ Watch overview · 4:34</a><a class="btn" href="#experiments">Experiments</a><a class="btn" href="paper.pdf">Full paper (PDF)</a><a class="btn" href="#demos">Geometry demo</a></div>
-<div id="watch"><video controls playsinline preload="metadata" poster="media/cover.jpg" style="--ar:1280/720" src="media/Mackey.mp4"></video>
-<div class="chapters"><button data-t="0">00:00 Motivation</button><button data-t="20">00:20 Theorem 1</button><button data-t="55">00:55 Mackey construction</button><button data-t="100">01:40 KV reuse</button><button data-t="120">02:00 Standard tasks</button><button data-t="155">02:35 Generalization</button><button data-t="170">02:50 Low precision</button><button data-t="205">03:25 Spatial memory</button><button data-t="225">03:45 Ablation</button><button data-t="237">03:57 Zero-shot T3</button><button data-t="266">04:26 Conclusion</button><a download href="media/Mackey.mp4">Download MP4 ↓</a></div></div>
+      <div class="btn-row"><a class="btn btn-primary" href="#watch">▶ Watch overview · 5:07</a><a class="btn" href="#experiments">Experiments</a><a class="btn" href="paper.pdf?v=13eff67105">Full paper (PDF)</a><a class="btn" href="#demos">Geometry demo</a></div>
+      <div id="watch">
+        <video aria-label="Mackey-SE(3)-RoPE narrated overview" controls playsinline preload="metadata" poster="media/cover.jpg?v=d9517fca0b" src="media/Mackey.mp4?v=2881386144"></video>
+        <div class="chapters" role="group" aria-label="Video chapters">
+          <button data-t="0">00:00 Motivation</button>
+          <button data-t="34">00:34 Theorem 1</button>
+          <button data-t="84">01:24 Spherical design</button>
+          <button data-t="136">02:16 KV reuse</button>
+          <button data-t="152">02:32 Camera control &amp; NVS</button>
+          <button data-t="183">03:03 Generalization</button>
+          <button data-t="198">03:18 Low precision</button>
+          <button data-t="225">03:45 Spatial memory</button>
+          <button data-t="246">04:06 Ablation</button>
+          <button data-t="256">04:16 Zero-shot T3</button>
+          <button data-t="296">04:56 Conclusion</button>
+          <a download="Mackey_Explained.mp4" href="media/Mackey.mp4?v=2881386144">Download MP4 ↓</a>
+        </div>
+      </div>
       <!-- Figure 1 Teaser -->
       <div class="figure-card">
         <div class="figure-img-wrap" data-caption="Figure 1. Why stable SE(3) attention is difficult (Theorem 1) and how Mackey-SE(3)-RoPE resolves it: (a) Geometric obstruction on S^2; (b) operator-norm growth vs. isometric Mackey (schematic); (c) H100 frozen-history query latency (fused Mackey-Octa6 vs. compiled MeRoPE) and separate 192D BF16 query workspace VRAM (inset).">
@@ -90,7 +105,7 @@
         <div class="section-kicker">Overview</div>
         <h2 class="section-title">Abstract</h2>
       </div>
-      <p class="abstract-text">Can a model encode relative camera motion exactly, keep feature norms bounded and reuse cached keys? For continuous, finite-dimensional, pose-separable bilinear attention with nontrivial translation dependence, exact left-SE(3) invariance forces both query and key operators to be unbounded. Mackey-SE(3)-RoPE samples spherical plane waves and packs antipodal pairs into real vectors. The resulting map preserves feature norms and exact global translation invariance, while approximating continuous rotations through spherical quadrature. Keys and values can be written once and reused. We evaluate the trade-off in camera-controlled generation, novel-view synthesis, low-precision spatial tasks and frozen-history attention.</p>
+      <p class="abstract-text">Encoding relative 3D camera motion in pose-separable bilinear attention faces a fundamental trilemma among (i) exact left-SE(3) invariance, (ii) write-once reusable key–value (KV) caches, and (iii) uniformly bounded pose-encoding operators. We prove an <em>asymmetric impossibility theorem</em> for continuous, translation-dependent kernels with finite-dimensional pose-separable bilinear factorizations. Exact left-SE(3) invariance forces both the query and key operators to be unbounded over SE(3). Guided by Mackey’s induced unitary representations, we introduce <strong>Mackey-SE(3)-RoPE</strong>. It discretizes spherical plane waves on centrally symmetric spherical designs and exploits antipodal symmetry to pack complex waves into real-valued vectors. Using spherical quadrature of controllable order, our per-token encoding relaxes (i) only for continuous SO(3) rotations while preserving exact global ℝ³ translation invariance. It supports write-once KV caching with FlashAttention and FP8/INT8 and guarantees exact feature isometry (condition number 1). Experiments span camera-controlled video generation, view synthesis, wide-span 3D understanding, and streaming memory. By avoiding query-time re-encoding, Mackey reduces latency and workspace memory for frozen histories relative to query-dependent baselines, with task-dependent in-domain trade-offs. Compared with unbounded per-token encodings, it improves spatial extrapolation and low-precision stability. It also preserves finite predictions on real-world global-coordinate INT8 trajectories and enables zero-shot lifting of pretrained models under coordinate shifts.</p>
     </div>
   </section>
 <section class="section paper"><div class="container"><div class="section-header chapter" id="intro"><div class="section-kicker">Section 1</div><h2 class="section-title">Introduction</h2><p class="section-lead">How can a model reuse spatial memory when the camera moves far from the coordinate origin? Mackey-SE(3)-RoPE keeps encoded features bounded and lets future queries reuse the same keys and values.</p></div>      <div class="highlights-grid">
@@ -773,7 +788,7 @@
   <footer class="footer">
     <div class="container">
       <p style="margin:0 0 6px;"><strong>Mackey-$\mathrm{SE}(3)$-RoPE: A Unitary Geometric Encoding for 3D Attention</strong></p>
-      <p style="margin:0;">Qiuzhen College, Tsinghua University &nbsp;·&nbsp; Institute of Artificial Intelligence, China Telecom (TeleAI) &nbsp;·&nbsp; Tsinghua University</p>
+      <p style="margin:0;">Qiuzhen College, Tsinghua University &nbsp;·&nbsp; Institute of Artificial Intelligence, China Telecom (TeleAI) &nbsp;·&nbsp; Department of Electronic Engineering, Tsinghua University</p>
     </div>
   </footer>
 
