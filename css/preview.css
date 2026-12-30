@@ -188,3 +188,12 @@
 .paper .results article h3,.paper .effects article h3{margin-top:5px}
 @media(max-width:365px){.hero .btn{padding:9px 4px;font-size:12.5px;gap:4px}.hero .btn .symbol{width:15px;height:15px}.point-icon{display:none}.pack-formula{font-size:.84rem}.affiliations{font-size:12.5px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn:hover{transform:none}}
+
+@media (min-width:591px) and (max-width:985px) {
+  .hero .btn-row {max-width:625px;margin-inline:auto}
+  .hero .btn {justify-content:center; padding-inline:12px}
+}
+@media (max-width:590px) {
+  .hero .btn-row {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero .btn-primary {grid-column:1 / -1}
+}
