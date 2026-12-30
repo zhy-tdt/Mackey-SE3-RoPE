@@ -24,7 +24,7 @@
 </style><link rel="stylesheet" href="css/films.css"><style>
 .chapter,#demos,#cast-nav,#clips{scroll-margin-top:85px}.paper{padding:52px 0}.paper:nth-of-type(even){background:#f7fafb}.paper h4,.paper h3:not(.film h3){margin-top:28px}.toc{justify-content:center;margin:0 auto 28px}.paper .table-wrap table{width:100%}.paper .table-note{margin-bottom:22px}.paper .film{margin:28px auto}.choices,.others{margin:10px 0}.others summary{color:#176568;cursor:pointer}.others .jump{margin:10px 0}.choices button[aria-pressed=true],.others button[aria-pressed=true]{color:white;background:#096769}.case-note{font-weight:600}.film video{aspect-ratio:var(--ar,16/9)}.film video:fullscreen{aspect-ratio:auto}#experiments{margin-top:0;text-align:center;padding:0;border:none}#experiments h2{font-size:clamp(28px,3vw,36px)}#cast-nav{margin-top:38px}.paper img{max-width:100%}
 </style><style>.film .jump button{border:1px solid #bfdad9;border-radius:7px;font:600 14px/1.4 var(--font-sans);padding:8px 14px;cursor:pointer}.film .jump button[aria-pressed=false]{background:white;color:#106266}.film .jump button:hover{background:#0d7377;color:white}</style>
-<link rel="stylesheet" href="css/preview.css"></head>
+<link rel="stylesheet" href="css/preview.css?v=2612.46967"></head>
 <body>
 
   <!-- Sticky Navigation -->
@@ -35,7 +35,7 @@
         Mackey-SE(3)-RoPE
       </a>
       <button class="nav-menu" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button><div class="nav-links" id="navigation">
-<a href="#watch">Video</a><a href="#abstract">Abstract</a><a href="#impossibility">Theory</a><a href="#method">Method</a><a href="#experiments">Experiments</a><a href="#appendix">Appendix</a>        <a href="#bibtex">BibTeX</a><a class="nav-paper" href="paper.pdf?v=13eff67105" target="_blank" rel="noopener">Paper <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="m6 18 12-12M6.5 6H18v11.5"/></svg></a>
+<a href="#watch">Video</a><a href="#abstract">Abstract</a><a href="#impossibility">Theory</a><a href="#method">Method</a><a href="#experiments">Experiments</a><a href="#appendix">Appendix</a>        <a href="#bibtex">BibTeX</a><a class="nav-paper" href="https://arxiv.org/pdf/2612.46967" target="_blank" rel="noopener">Paper <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="m6 18 12-12M6.5 6H18v11.5"/></svg></a>
       </div>
     </div>
   </nav>
@@ -43,7 +43,7 @@
   <!-- Hero Section -->
   <header id="top" class="hero">
     <div class="container">
-      <p class="edition">Research preprint <i></i> v4.6</p>
+      <p class="edition"><a href="https://arxiv.org/abs/2612.46967" target="_blank" rel="noopener" aria-label="arXiv:2612.46967 (abstract)">arXiv:2612.46967 <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m6 18 12-12M6.5 6H18v11.5"/></svg></a></p>
       <h1 class="hero-title"><span>Mackey-SE(3)-RoPE</span><span class="subtitle">A Unitary Geometric Encoding for 3D Attention</span></h1>
       <div class="authors">
         <span>Heyun Zhang<sup>1,2,*</sup></span>
@@ -67,7 +67,7 @@
       <p class="thesis">Mackey encodes each view once, so new camera poses can query the same spatial memory.</p>
       <div class="btn-row">
         <a class="btn btn-primary" href="#watch"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M6 3.7a1 1 0 0 1 1.51-.85l13 8.29a1 1 0 0 1 0 1.72l-13 8.29A1 1 0 0 1 6 20.3Z" fill="currentColor" stroke="none"/></svg> Watch overview <span>5:07</span></a>
-        <a class="btn" href="paper.pdf?v=13eff67105" target="_blank" rel="noopener"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M5 2h9l5 5v15H5z M14 2v6h5 M8.5 12h7 M8.5 16h5"/></svg> Full paper (PDF)</a>
+        <a class="btn" href="https://arxiv.org/pdf/2612.46967" target="_blank" rel="noopener"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M5 2h9l5 5v15H5z M14 2v6h5 M8.5 12h7 M8.5 16h5"/></svg> Full paper (PDF)</a>
         <a class="btn" href="#experiments"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M3 3v18h18M8 16v-5M13 16V5M18 16V9"/></svg> Experiments</a>
         <a class="btn" href="#demos"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="m12 2 9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5"/></svg> Geometry demo</a>
       </div>
@@ -746,7 +746,7 @@
           </div>
         </div>
       </div>
-</div></div></section><section class="section paper"><div class="container"><div class="section-header chapter" id="memory"><div class="section-kicker">Section 4.4</div><h2 class="section-title">Reusable Spatial Memory and Streaming Efficiency</h2><p class="section-lead">Each new query reads an existing map. We measure the time, extra memory and retrieval accuracy in three separate tests.</p></div><div class="results"><article class="rchart"><div class="metric">2.55–3.97×</div><h3>Faster history queries</h3><small>H100 · ms per layer ↓</small><div class="rbar ours"><span>Mackey-Octa6</span><b>18.24</b><div><i style="width:22.80%"></i></div></div><div class="rbar"><span>MeRoPE · K</span><b>46.50</b><div><i style="width:58.12%"></i></div></div><div class="rbar"><span>MeRoPE · K+V</span><b>72.35</b><div><i style="width:90.44%"></i></div></div><p>112.6k tokens. Fused Triton Mackey versus compiled MeRoPE with key-only or key-and-value re-encoding.</p><a class="paper-ref" href="paper.pdf?v=13eff67105#page=12" target="_blank" rel="noopener">Figure 7c<svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="m6 18 12-12M6.5 6H18v11.5"/></svg></a></article><article class="rchart"><div class="metric">8.16×</div><h3>Workspace ratio</h3><small>BF16 · peak query workspace in MiB ↓</small><div class="rbar ours"><span>Ray-Mackey</span><b>11.5</b><div><i style="width:11.50%"></i></div></div><div class="rbar"><span>MeRoPE</span><b>93.8</b><div><i style="width:93.80%"></i></div></div><p>Separate 192D adapter benchmark on H100 with 112,320 history tokens. This measures extra query memory, excluding persistent KV storage.</p><a class="paper-ref" href="paper.pdf?v=13eff67105#page=23" target="_blank" rel="noopener">Table S5<svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="m6 18 12-12M6.5 6H18v11.5"/></svg></a></article><article class="rchart"><div class="metric">74.13%</div><h3>Landmark retrieval</h3><small>FMUR-8 · top-1 accuracy ↑</small><div class="rbar ours"><span>Mackey · frozen INT8</span><b>74.13</b><div><i style="width:74.13%"></i></div></div><div class="rbar"><span>PRoPE · frozen INT8</span><b>27.76</b><div><i style="width:27.76%"></i></div></div><div class="rbar"><span>RayRoPE · query-dependent</span><b>87.39</b><div><i style="width:87.39%"></i></div></div><p>Mackey takes 5.22 ms per query. RayRoPE reaches higher accuracy at 30.11 ms per query on the same H100 test.</p><a class="paper-ref" href="paper.pdf?v=13eff67105#page=27" target="_blank" rel="noopener">Table S11<svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="m6 18 12-12M6.5 6H18v11.5"/></svg></a></article></div><div class="figure-card">
+</div></div></section><section class="section paper"><div class="container"><div class="section-header chapter" id="memory"><div class="section-kicker">Section 4.4</div><h2 class="section-title">Reusable Spatial Memory and Streaming Efficiency</h2><p class="section-lead">Each new query reads an existing map. We measure the time, extra memory and retrieval accuracy in three separate tests.</p></div><div class="results"><article class="rchart"><div class="metric">2.55–3.97×</div><h3>Faster history queries</h3><small>H100 · ms per layer ↓</small><div class="rbar ours"><span>Mackey-Octa6</span><b>18.24</b><div><i style="width:22.80%"></i></div></div><div class="rbar"><span>MeRoPE · K</span><b>46.50</b><div><i style="width:58.12%"></i></div></div><div class="rbar"><span>MeRoPE · K+V</span><b>72.35</b><div><i style="width:90.44%"></i></div></div><p>112.6k tokens. Fused Triton Mackey versus compiled MeRoPE with key-only or key-and-value re-encoding.</p><a class="paper-ref" href="https://arxiv.org/pdf/2612.46967#page=12" target="_blank" rel="noopener">Figure 7c<svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="m6 18 12-12M6.5 6H18v11.5"/></svg></a></article><article class="rchart"><div class="metric">8.16×</div><h3>Workspace ratio</h3><small>BF16 · peak query workspace in MiB ↓</small><div class="rbar ours"><span>Ray-Mackey</span><b>11.5</b><div><i style="width:11.50%"></i></div></div><div class="rbar"><span>MeRoPE</span><b>93.8</b><div><i style="width:93.80%"></i></div></div><p>Separate 192D adapter benchmark on H100 with 112,320 history tokens. This measures extra query memory, excluding persistent KV storage.</p><a class="paper-ref" href="https://arxiv.org/pdf/2612.46967#page=23" target="_blank" rel="noopener">Table S5<svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="m6 18 12-12M6.5 6H18v11.5"/></svg></a></article><article class="rchart"><div class="metric">74.13%</div><h3>Landmark retrieval</h3><small>FMUR-8 · top-1 accuracy ↑</small><div class="rbar ours"><span>Mackey · frozen INT8</span><b>74.13</b><div><i style="width:74.13%"></i></div></div><div class="rbar"><span>PRoPE · frozen INT8</span><b>27.76</b><div><i style="width:27.76%"></i></div></div><div class="rbar"><span>RayRoPE · query-dependent</span><b>87.39</b><div><i style="width:87.39%"></i></div></div><p>Mackey takes 5.22 ms per query. RayRoPE reaches higher accuracy at 30.11 ms per query on the same H100 test.</p><a class="paper-ref" href="https://arxiv.org/pdf/2612.46967#page=27" target="_blank" rel="noopener">Table S11<svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="m6 18 12-12M6.5 6H18v11.5"/></svg></a></article></div><div class="figure-card">
           <div class="figure-img-wrap" data-caption="Figure 7. Real-SageAttention stability, FMUR-8 reusable spatial memory Pareto, and H100 streaming operator latency vs. compiled MeRoPE.">
             <img src="assets/figures/fig3_stability_memory_pareto_v4_3.png" loading="lazy" decoding="async" alt="Figure 7: Real SageAttention stability, FMUR-8 Pareto, and H100 latency vs MeRoPE">
             <span class="zoom-pill">Click to enlarge</span>
@@ -805,7 +805,15 @@
       </div>
       <div class="bibtex-wrap">
         <button id="copy-bibtex-btn" class="copy-btn">Copy BibTeX</button>
-        <pre><code id="bibtex-code" style="background:none;color:inherit;padding:0;"></code></pre>
+        <pre><code id="bibtex-code" style="background:none;color:inherit;padding:0;">@misc{zhang2026mackeyse3ropeunitarygeometricencoding,
+  title         = {Mackey-SE(3)-RoPE: A Unitary Geometric Encoding for 3D Attention},
+  author        = {Heyun Zhang and Yabo Chen and Haibin Huang and Chi Zhang and Yuan Shen and Xuelong Li},
+  year          = {2026},
+  eprint        = {2612.46967},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2612.46967}
+}</code></pre>
       </div>
     </div>
   </section>
@@ -827,7 +835,7 @@
     </div>
   </div>
 
-  <script src="js/config.js"></script>
+  <script src="js/config.js?v=2612.46967"></script>
   <script src="js/cast_data.js"></script>
   <script src="js/demos.js"></script>
 <script src="js/video.js"></script><script src="js/films.js"></script><script src="js/preview.js"></script></body>
