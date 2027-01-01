@@ -820,6 +820,9 @@
     const url = new URL('https://mackey-se3-rope.goatcounter.com/count');
     url.searchParams.set('p', '/Mackey-SE3-RoPE/');
     url.searchParams.set('r', source);
+    if (window.screen?.width && window.screen.height) {
+      url.searchParams.set('s', [window.screen.width, window.screen.height, window.devicePixelRatio || 1].join(','));
+    }
     url.searchParams.set('rnd', String(Math.random()));
     fetch(url, { mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer',
       cache: 'no-store', keepalive: true }).catch(() => {});
